@@ -14,6 +14,8 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const LIMIT = 15 * 60; // критерій: 15 хвилин
+// Адреса веб-застосунку Google Apps Script (див. google-apps-script.gs). Порожньо — результати лише в браузері.
+const SHEET_URL = '';
 
 /* ---------- дані шаблонів ---------- */
 const NICHES = {
@@ -246,9 +248,29 @@ function resultText(r) {
 Чого не вистачило: ${r.miss || '—'}`;
 }
 
+function sheetRow(r) {
+  return { 'ID': r.id, 'Дата': r.date, 'Учасник': r.who, 'Хто': r.role, 'Записи зараз': r.now, 'Досвід сайтів': r.exp, 'Ніша': r.niche,
+    'Опублікував': r.publish_s != null ? 'так' : 'ні', 'До публікації, с': r.publish_s ?? '', 'До публікації': fmtT(r.publish_s), 'Критерій ≤15 хв': r.success ? 'так' : 'ні',
+    'Записався як клієнт': r.booking_s != null ? 'так' : 'ні', 'До запису, с': r.booking_s ?? '', 'Загальний час, с': r.total_s ?? '',
+    'Спроб публікації': r.publish_attempts, 'Невдалих спроб': r.failed_attempts, 'Блоків додано': r.blocks_added, 'Блоків видалено': r.blocks_removed,
+    'Переміщень': r.moves, 'Редагувань': r.edits, 'Змін стилю': r.style, 'Блоки сторінки': r.blocks, 'Послуг': r.services ?? '', 'Своє ім’я': r.name_changed ? 'так' : 'ні',
+    'Легкість (1–7)': r.seq ?? '', 'Instagram (1–5)': r.use ?? '', 'Готовий платити': r.price, 'Найскладніше': r.hard, 'Чого не вистачило': r.miss };
+}
+function sendToSheet(t) {
+  if (!SHEET_URL) return Promise.resolve('off');
+  return fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(sheetRow(result(t))) })
+    .then(() => { t.sent = true; save(); markSent(); return 'ok'; }, () => { t.sent = false; save(); markSent(); return 'fail'; });
+}
+function markSent() {
+  const el = document.getElementById('sendState'); if (!el || !T()) return;
+  el.className = T().sent ? 'ok' : 'warn';
+  el.textContent = T().sent ? 'Результат автоматично надіслано організатору. Дякуємо!' : 'Не вдалося надіслати автоматично — натисніть «Скопіювати результат» і перешліть текст організатору.';
+}
+
 V.done = () => {
   const r = result(T());
-  return `<div class="wrap narrow"><h1>Дякуємо!</h1><p class="lead">Тест завершено. Натисніть «Скопіювати результат» і надішліть його організатору.</p>
+  return `<div class="wrap narrow"><h1>Дякуємо!</h1><p class="lead">Тест завершено.${SHEET_URL ? '' : ' Натисніть «Скопіювати результат» і надішліть його організатору.'}</p>
+  ${SHEET_URL ? `<div id="sendState" class="${T().sent ? 'ok' : 'warn'}" style="margin-bottom:16px">${T().sent ? 'Результат автоматично надіслано організатору. Дякуємо!' : 'Надсилаємо результат…'}</div>` : ''}
   <div class="kpis"><div class="kpi"><b>${fmtT(r.publish_s)}</b><span class="small mut">до публікації</span></div><div class="kpi"><b>${r.publish_attempts}</b><span class="small mut">спроб публікації</span></div><div class="kpi"><b>${r.seq ?? '—'}/7</b><span class="small mut">легкість</span></div></div>
   <pre class="out" id="out">${esc(resultText(r))}</pre>
   <div class="row"><button class="btn pri" data-copy="out">Скопіювати результат</button><button class="btn" data-act="newtest">Новий учасник</button><a class="btn ghost" href="#results">Усі результати</a></div></div>`;
@@ -414,7 +436,7 @@ document.addEventListener('submit', e => {
     T().survey = { seq: +fd.seq, use: +fd.use, price: fd.price, hard: fd.hard.trim(), miss: fd.miss.trim() };
     T().finished = true; if (T().total == null) T().total = Math.round(elapsed());
     const list = store.get('bq_sessions', []); list.push(T()); store.set('bq_sessions', list);
-    go('done');
+    go('done'); sendToSheet(T());
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
