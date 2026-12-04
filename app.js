@@ -15,7 +15,7 @@ const store = {
 };
 const LIMIT = 15 * 60; // критерій: 15 хвилин
 // Адреса веб-застосунку Google Apps Script (див. google-apps-script.gs). Порожньо — результати лише в браузері.
-const SHEET_URL = '';
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyeY5Ue-jAtA7dQHSp9ESrhpQiE2Lka7d7A9KQCglhvbunUFswbz1mDbs6WHqa8AAtM/exec';
 
 /* ---------- дані шаблонів ---------- */
 const NICHES = {
