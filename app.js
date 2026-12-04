@@ -155,7 +155,7 @@ V.editor = () => `
 <div class="ed">
   <div class="ed-bar"><button class="btn" data-act="lib">+ Додати блок</button><button class="btn" data-act="style">Колір і шрифт</button></div>
   <div class="phone s" style="${siteStyle()}"><div class="url">${esc(slugName())}</div>
-  ${S.blocks.map((b, i) => `<div class="blk ${S.sel === b.id ? 'sel' : ''}" data-edit="${b.id}"><span class="blk-tag">${TITLE[b.type]} · натисніть, щоб змінити</span><div class="blk-tools"><button data-up="${b.id}" aria-label="Вище" ${i === 0 ? 'disabled' : ''}>↑</button><button data-down="${b.id}" aria-label="Нижче" ${i === S.blocks.length - 1 ? 'disabled' : ''}>↓</button><button data-del="${b.id}" aria-label="Видалити">×</button></div>${blockHTML(b, false)}</div>`).join('')}
+  ${S.blocks.map((b, i) => `<div class="blk ${S.sel === b.id ? 'sel' : ''}" data-edit="${b.id}"><span class="blk-tag">${TITLE[b.type]}</span><div class="blk-tools"><button data-up="${b.id}" aria-label="Вище" ${i === 0 ? 'disabled' : ''}>↑</button><button data-down="${b.id}" aria-label="Нижче" ${i === S.blocks.length - 1 ? 'disabled' : ''}>↓</button><button data-del="${b.id}" aria-label="Видалити">×</button></div>${blockHTML(b, false)}</div>`).join('')}
   <button class="add-blk" data-act="lib">+ Додати блок</button>
   </div>
 </div>`;
